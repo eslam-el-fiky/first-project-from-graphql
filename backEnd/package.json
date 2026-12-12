@@ -1,0 +1,32 @@
+{
+  "name": "nodejs-complete-guide",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "overrides": {
+    "minimatch": "^11.0.1"
+  },
+  "scripts": {
+    "test": "mocha",
+    "start": "node --env-file-if-exists=.env app.js",
+    "dev": "nodemon --exec \"node --env-file-if-exists=.env\" app.js"
+  },
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "body-parser": "^1.20.3",
+    "chai": "^6.3.0",
+    "express": "^5.1.0",
+    "express-graphql": "^0.6.12",
+    "express-validator": "^7.2.1",
+    "graphql": "^0.13.2",
+    "jsonwebtoken": "^9.0.2",
+    "mocha": "^12.0.3",
+    "mongoose": "^8.19.0",
+    "multer": "^2.0.2",
+    "socket.io": "^4.8.1",
+    "validator": "^13.15.20"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.10"
+  }
+}
