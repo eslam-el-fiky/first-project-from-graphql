@@ -1,4 +1,5 @@
 import React, { Component, Fragment } from 'react';
+import { io } from 'socket.io-client';
 
 import Post from '../../components/Feed/Post/Post';
 import Button from '../../components/Button/Button';
@@ -7,7 +8,7 @@ import Input from '../../components/Form/Input/Input';
 import Paginator from '../../components/Paginator/Paginator';
 import Loader from '../../components/Loader/Loader';
 import ErrorHandler from '../../components/ErrorHandler/ErrorHandler';
-import { API_URL, getImageUrl, GRAPHQL_URL } from '../../util/api';
+import { API_URL, getImageUrl, GRAPHQL_URL, SOCKET_URL } from '../../util/api';
 import './Feed.css';
 
 class Feed extends Component {
@@ -23,6 +24,17 @@ class Feed extends Component {
   };
 
   componentDidMount() {
+    this.socket = io(SOCKET_URL);
+    this.socket.on('posts', data => {
+      if (data.action === 'create') {
+        this.addPost(data.post);
+      } else if (data.action === 'update') {
+        this.updatePost(data.post);
+      } else if (data.action === 'delete') {
+        this.loadPosts();
+      }
+    });
+
     const graphqlQuery = {
       query: `
         {
@@ -52,6 +64,10 @@ class Feed extends Component {
       .catch(this.catchError);
 
     this.loadPosts();
+  }
+
+  componentWillUnmount() {
+    this.socket?.disconnect();
   }
 
   loadPosts = direction => {

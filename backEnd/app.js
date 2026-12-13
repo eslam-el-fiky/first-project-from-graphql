@@ -1,7 +1,4 @@
 const path = require('path');
-const dns = require('dns');
-
-dns.setServers(['8.8.8.8', '1.1.1.1']);
 const fs = require('fs');
 const crypto = require('crypto');
 const express = require('express');
@@ -109,6 +106,10 @@ app.use(
   })
 );
 
+app.get('/health', (req, res) => {
+  res.json({ status: 'ok' });
+});
+
 app.use((error, req, res, next) => {
   console.error(error);
   const status = error.statusCode || 500;
@@ -117,9 +118,18 @@ app.use((error, req, res, next) => {
 
 mongoose
   .connect(mongoUri)
-  .then(result => {
-    app.listen(port, () => {
+  .then(() => {
+    const server = app.listen(port, () => {
       console.log(`GraphQL API listening on port ${port}.`);
+    });
+    const configuredOrigins = process.env.FRONTEND_URL
+      ? process.env.FRONTEND_URL.split(',').map(origin => origin.trim())
+      : '*';
+    const io = require('./socket').init(server, {
+      cors: { origin: configuredOrigins, methods: ['GET', 'POST'] }
+    });
+    io.on('connection', () => {
+      console.log('Client connected.');
     });
   })
   .catch(error => {

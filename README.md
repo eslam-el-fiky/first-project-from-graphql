@@ -25,6 +25,22 @@ npm start
 
 The API uses port `8080` by default; set `PORT` to override it.
 
+## Free deployment
+
+- Deploy `backEnd/` as a free Render web service from the root `render.yaml`.
+  Set `MONGODB_URI` to a dedicated database on a free MongoDB Atlas cluster,
+  `JWT_SECRET` to a unique random value, and `FRONTEND_URL` to the deployed
+  frontend origin.
+- Deploy `frontEnd/` as a Vercel project with the root directory set to
+  `frontEnd`. Set `VITE_API_URL` and `VITE_SOCKET_URL` to the Render service
+  URL before building.
+- The frontend build is configured for client-side route fallback in
+  `frontEnd/vercel.json`.
+
+Render's free service may sleep when idle, and this project's local image
+uploads use ephemeral service storage. Use a persistent object-storage
+provider before relying on uploaded images long term.
+
 ## Frontend setup
 
 In another terminal:
