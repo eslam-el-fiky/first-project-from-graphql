@@ -116,25 +116,29 @@ app.use((error, req, res, next) => {
   res.status(status).json({ message: error.message, data: error.data });
 });
 
-mongoose
-  .connect(mongoUri)
-  .then(() => {
-    const server = app.listen(port, () => {
-      console.log(`GraphQL API listening on port ${port}.`);
-    });
-    const configuredOrigins = process.env.FRONTEND_URL
-      ? process.env.FRONTEND_URL.split(',').map(origin => origin.trim())
-      : '*';
-    const io = require('./socket').init(server, {
-      cors: { origin: configuredOrigins, methods: ['GET', 'POST'] }
-    });
-    io.on('connection', () => {
-      console.log('Client connected.');
-    });
-  })
-  .catch(error => {
+async function startServer() {
+  await mongoose.connect(mongoUri);
+  const server = app.listen(port, () => {
+    console.log(`GraphQL API listening on port ${port}.`);
+  });
+  const configuredOrigins = process.env.FRONTEND_URL
+    ? process.env.FRONTEND_URL.split(',').map(origin => origin.trim())
+    : '*';
+  const io = require('./socket').init(server, {
+    cors: { origin: configuredOrigins, methods: ['GET', 'POST'] }
+  });
+  io.on('connection', () => {
+    console.log('Client connected.');
+  });
+}
+
+if (require.main === module) {
+  startServer().catch(error => {
     console.error('Could not connect to MongoDB.', error);
     process.exitCode = 1;
   });
+}
+
+module.exports = app;
 
 
