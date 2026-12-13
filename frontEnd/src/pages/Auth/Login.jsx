@@ -99,6 +99,9 @@ class Login extends Component {
           <Button design="raised" type="submit" loading={this.props.loading}>
             Login
           </Button>
+          <p style={{ marginTop: '12px', textAlign: 'center', color: '#666' }}>
+            Demo: create an account from the Sign Up page, then use it to sign in.
+          </p>
         </form>
       </Auth>
     );
