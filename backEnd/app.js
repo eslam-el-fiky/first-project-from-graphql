@@ -12,7 +12,9 @@ const graphqlResolver = require('./graphql/resolvers');
 const auth = require('./middleware/auth');
 
 const app = express();
-const imagesDirectory = path.join(__dirname, 'images');
+const imagesDirectory = process.env.VERCEL
+  ? '/tmp/graphql-images'
+  : path.join(__dirname, 'images');
 const port = process.env.PORT || 8080;
 const mongoUri = process.env.MONGODB_URI;
 
